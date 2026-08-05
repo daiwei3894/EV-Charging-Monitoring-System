@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="EVO - Next Generation Vehicle and Station Management System">
+    <title>EVO | Fleet Management System</title>
+    <link rel="stylesheet" href="index.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <nav class="navbar">
+        <div class="logo">EVO<span>.</span></div>
+        <ul class="nav-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="auth/login.php" class="btn-primary">Login</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1 class="fade-in-up">Next-Gen <span class="highlight">Vehicle</span> Management</h1>
+            <p class="fade-in-up delay-1">Streamline your fleet operations, monitor stations, and manage maintenance all in one powerful dashboard.</p>
+            <div class="hero-buttons fade-in-up delay-2">
+                <a href="#features" class="btn-secondary">Explore Features</a>
+                <a href="auth/login.php" class="btn-primary glow">Access System</a>
+            </div>
+        </div>
+    </header>
+
+    <section id="features" class="features-section">
+        <h2 class="section-title fade-in-up">Powerful Features</h2>
+        <div class="features-grid">
+            <div class="feature-card glass-panel fade-in-up delay-1">
+                <div class="feature-icon">🚗</div>
+                <h3>Vehicle Tracking</h3>
+                <p>Real-time monitoring and lifecycle management for your entire fleet of vehicles.</p>
+            </div>
+            <div class="feature-card glass-panel fade-in-up delay-2">
+                <div class="feature-icon">🏢</div>
+                <h3>Station Hubs</h3>
+                <p>Organize operations across multiple geographical stations with ease.</p>
+            </div>
+            <div class="feature-card glass-panel fade-in-up delay-3">
+                <div class="feature-icon">🔧</div>
+                <h3>Maintenance</h3>
+                <p>Log issues, schedule repairs, and keep your vehicles operating at peak performance.</p>
+            </div>
+            <div class="feature-card glass-panel fade-in-up delay-1">
+                <div class="feature-icon">👥</div>
+                <h3>Role Management</h3>
+                <p>Granular access control for administrators, operators, and mechanics.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer glass-panel">
+        <p>&copy; 2026 EVO Management Systems. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Simple Intersection Observer for scroll animations
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in-up').forEach((el) => {
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
