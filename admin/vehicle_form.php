@@ -1,9 +1,9 @@
-<?php
+﻿<?php
 session_start();
 include "../db/db_conn.php";
 
 $isEdit = false;
-$plate = ""; $brand = ""; $model = ""; $battery = ""; $driver = ""; $contact = "";
+$plate = ""; $brand = ""; $model = ""; $battery = "";
 
 if (isset($_GET['id'])) {
     $isEdit = true;
@@ -15,8 +15,6 @@ if (isset($_GET['id'])) {
     $brand = $v['BRAND'];
     $model = $v['MODEL'];
     $battery = $v['BATTERY_CAPACITY'];
-    $driver = $v['DRIVER_NAME'];
-    $contact = $v['DRIVER_CONTACT'];
 }
 ?>
 
@@ -43,6 +41,7 @@ if (isset($_GET['id'])) {
     <?php include 'sidebar.php'; ?>
 
     <div class="main-content">
+        <?php include 'breadcrumbs.php'; ?>
         <h1><?php echo $isEdit ? 'Update' : 'Register'; ?> Vehicle</h1>
         <div class="card">
             <form action="../db/vehicle_crud_logic.php?action=<?php echo $isEdit ? 'update' : 'create'; ?>" method="POST">
@@ -73,14 +72,6 @@ if (isset($_GET['id'])) {
                     <input type="text" name="battery_capacity" id="batteryInput" value="<?php echo htmlspecialchars($battery); ?>" required readonly>
                 </div>
                 
-                <div class="form-group">
-                    <label>Driver Name</label>
-                    <input type="text" name="driver_name" value="<?php echo htmlspecialchars($driver); ?>" required>
-                </div>
-                <div class="form-group">
-                    <label>Driver Contact</label>
-                    <input type="text" name="driver_contact" value="<?php echo htmlspecialchars($contact); ?>" required>
-                </div>
                 <button type="submit" class="btn-save"><?php echo $isEdit ? 'Save Changes' : 'Register Vehicle'; ?></button>
             </form>
         </div>

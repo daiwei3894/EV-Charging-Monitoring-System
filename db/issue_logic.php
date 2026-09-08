@@ -5,9 +5,14 @@ include "db_conn.php";
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $station_id   = mysqli_real_escape_string($conn, $_POST['station_id']);
     $unit_id      = mysqli_real_escape_string($conn, $_POST['unit_id']);
-    $issue_desc   = mysqli_real_escape_string($conn, $_POST['issue_desc']);
+    $issue_desc   = trim(mysqli_real_escape_string($conn, $_POST['issue_desc']));
     $priority     = mysqli_real_escape_string($conn, $_POST['priority']);
     $op_note      = mysqli_real_escape_string($conn, $_POST['operator_note']);
+    
+    if (empty($issue_desc)) {
+        header("Location: ../admin/report_issue.php?error=Issue Title cannot be empty");
+        exit();
+    }
     
     // Automatic system data or user selected
     $fault_date   = isset($_POST['fault_date']) ? mysqli_real_escape_string($conn, $_POST['fault_date']) : date("Y-m-d");
@@ -18,8 +23,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             VALUES ('$issue_desc', '$op_note', '$unit_id', '$station_id', '$priority', '$fault_date', '$fault_time', '$operator_id')";
 
     if (mysqli_query($conn, $sql)) {
-        // Set unit status to Offline so it can't be used for sessions
-        mysqli_query($conn, "UPDATE CHARGER_UNIT SET UNIT_STATUS = 'Offline' WHERE UNIT_ID = '$unit_id'");
+        // Set unit status to Maintenance so it can't be used for sessions
+        mysqli_query($conn, "UPDATE CHARGER_UNIT SET UNIT_STATUS = 'Maintenance' WHERE UNIT_ID = '$unit_id'");
         
         header("Location: ../admin/report_issue.php?msg=Issue reported successfully");
         exit();

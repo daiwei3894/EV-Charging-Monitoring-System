@@ -117,14 +117,6 @@
                         <input type="password" name="password" placeholder="Password" required>
                     </div>
 
-                    <div class="form-group">
-                        <select name="role" required>
-                            <option value="" disabled selected>Select System Role</option>
-                            <option value="admin">System Administrator</option>
-                            <option value="operator">Charging Operator</option>
-                            <option value="management">Management/Stakeholder</option>
-                        </select>
-                    </div>
 
                     <div class="action-row">
                         <div class="remember-me">

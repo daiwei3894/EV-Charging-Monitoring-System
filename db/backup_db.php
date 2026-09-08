@@ -12,9 +12,17 @@ while ($row = mysqli_fetch_row($result)) {
     $tables[] = $row[0];
 }
 
+$selected_tables = isset($_POST['backup_tables']) ? $_POST['backup_tables'] : [];
+if (empty($selected_tables)) {
+    header("Location: ../admin/backup_restore.php?error=No tables selected for backup");
+    exit();
+}
+
 $sqlScript = "SET FOREIGN_KEY_CHECKS = 0;\n\n";
 
 foreach ($tables as $table) {
+    if (!in_array($table, $selected_tables)) continue;
+    $sqlScript .= "-- TABLE: $table\n";
     // Drop table if exists
     $sqlScript .= "DROP TABLE IF EXISTS `$table`;\n";
     

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 session_start();
 // Path fix: Step out of admin/ to find db folder
 include "../db/db_conn.php";
@@ -47,8 +47,19 @@ $result = mysqli_query($conn, $sql);
     <?php include 'sidebar.php'; ?>
 
     <div class="main-content">
+        <?php include 'breadcrumbs.php'; ?>
         <h1>User Management</h1>
         <a href="register_user.php" class="btn-add">+ Register New User</a>
+
+        <div style="display: flex; gap: 15px; margin-bottom: 20px; clear: both; padding-top: 20px;">
+            <input type="text" id="searchInput" placeholder="Search by Name, Email, or ID..." style="flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #ddd;">
+            <select id="filterSelect" style="padding: 12px; border-radius: 8px; border: 1px solid #ddd; width: 250px;">
+                <option value="all">All Roles</option>
+                <option value="admin">Admin</option>
+                <option value="operator">Operator</option>
+                <option value="management">Management</option>
+            </select>
+        </div>
 
         <table>
             <thead>
@@ -81,5 +92,26 @@ $result = mysqli_query($conn, $sql);
         </table>
     </div>
 
+    <script>
+        document.getElementById('searchInput').addEventListener('keyup', filterTable);
+        document.getElementById('filterSelect').addEventListener('change', filterTable);
+
+        function filterTable() {
+            let search = document.getElementById('searchInput').value.toLowerCase();
+            let filter = document.getElementById('filterSelect').value.toLowerCase();
+            let rows = document.querySelectorAll('tbody tr');
+
+            rows.forEach(row => {
+                let text = row.textContent.toLowerCase();
+                let roleCell = row.cells[3].textContent.toLowerCase();
+                
+                let matchesSearch = text.includes(search);
+                let matchesFilter = filter === 'all' || roleCell.includes(filter);
+
+                row.style.display = (matchesSearch && matchesFilter) ? '' : 'none';
+            });
+        }
+    </script>
 </body>
 </html>
+

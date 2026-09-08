@@ -1,13 +1,12 @@
-<?php
+﻿<?php
 session_start();
-include "../db/db_conn.php"; // Path is correct!
+include "../db/db_conn.php";
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
-    header("Location: ../auth/login.php"); // Path is correct!
+    header("Location: ../auth/login.php");
     exit();
 }
 
-// Get the ID from the URL
 if (isset($_GET['id'])) {
     $id = mysqli_real_escape_string($conn, $_GET['id']);
     $sql = "SELECT * FROM STATION WHERE STATION_ID = '$id'";
@@ -41,6 +40,7 @@ if (isset($_GET['id'])) {
     <?php include 'sidebar.php'; ?>
 
     <div class="main-content">
+        <?php include 'breadcrumbs.php'; ?>
         <h1>Edit Station #<?php echo $id; ?></h1>
         
         <div class="form-card">
@@ -49,7 +49,7 @@ if (isset($_GET['id'])) {
 
                 <div class="form-group">
                     <label>Station Location Name</label>
-                    <input type="text" name="location" value="<?php echo $row['LOCATION']; ?>" required>
+                    <input type="text" name="location" value="<?php echo htmlspecialchars($row['LOCATION']); ?>" required>
                 </div>
 
                 <div class="form-group">
@@ -57,18 +57,17 @@ if (isset($_GET['id'])) {
                     <select name="status" required>
                         <option value="Active" <?php if($row['ACTIVE_STATUS'] == 'Active') echo 'selected'; ?>>Active</option>
                         <option value="Inactive" <?php if($row['ACTIVE_STATUS'] == 'Inactive') echo 'selected'; ?>>Inactive</option>
-                        <option value="Maintenance" <?php if($row['ACTIVE_STATUS'] == 'Maintenance') echo 'selected'; ?>>Maintenance</option>
                     </select>
                 </div>
 
                 <div style="display: flex; gap: 20px;">
                     <div class="form-group" style="flex: 1;">
                         <label>Latitude</label>
-                        <input type="text" name="latitude" value="<?php echo $row['LATITUDE']; ?>" required>
+                        <input type="text" name="latitude" value="<?php echo htmlspecialchars($row['LATITUDE']); ?>" required>
                     </div>
                     <div class="form-group" style="flex: 1;">
                         <label>Longitude</label>
-                        <input type="text" name="longitude" value="<?php echo $row['LONGITUDE']; ?>" required>
+                        <input type="text" name="longitude" value="<?php echo htmlspecialchars($row['LONGITUDE']); ?>" required>
                     </div>
                 </div>
 
@@ -79,3 +78,4 @@ if (isset($_GET['id'])) {
 
 </body>
 </html>
+

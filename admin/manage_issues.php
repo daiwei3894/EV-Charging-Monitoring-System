@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 session_start();
 include "../db/db_conn.php";
 
@@ -56,11 +56,22 @@ $result = mysqli_query($conn, $sql);
     <?php include 'sidebar.php'; ?>
 
     <div class="main-content">
+        <?php include 'breadcrumbs.php'; ?>
         <div class="header">
             <h1>Fault Reports</h1>
             <span style="color: #666;"><?php echo date('l, d F Y'); ?></span>
         </div>
 
+                <div style="display: flex; gap: 15px; margin-bottom: 25px; clear: both;">
+            <input type="text" id="searchInput" placeholder="Search Issue Title or Notes..." style="flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #ddd;">
+            <select id="filterPriority" style="padding: 12px; border-radius: 8px; border: 1px solid #ddd; width: 180px;">
+                <option value="all">All Priorities</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+            </select>
+        </div>
         <?php while($row = mysqli_fetch_assoc($result)) { ?>
             <div class="issue-card <?php echo $row['PRIORITY']; ?>">
                 <div style="float: right; text-align: right;">
@@ -89,12 +100,45 @@ $result = mysqli_query($conn, $sql);
                     </form>
                 <?php } else { ?>
                     <div class="status-resolved">
-                        <strong>✓ Resolved:</strong> <?php echo $row['FEEDBACK']; ?>
+                        <strong>âœ“ Resolved:</strong> <?php echo $row['FEEDBACK']; ?>
                     </div>
                 <?php } ?>
             </div>
         <?php } ?>
     </div>
 
+    <script>
+        document.getElementById('searchInput').addEventListener('keyup', filterCards);
+        document.getElementById('filterPriority').addEventListener('change', filterCards);
+
+        function filterCards() {
+            let search = document.getElementById('searchInput').value.toLowerCase();
+            let priority = document.getElementById('filterPriority').value.toLowerCase();
+            let cards = document.querySelectorAll('.issue-card');
+
+            cards.forEach(card => {
+                let text = card.textContent.toLowerCase();
+                // Check if card has the class corresponding to priority
+                let hasPriorityClass = false;
+                if (priority === 'all') {
+                    hasPriorityClass = true;
+                } else if (priority === 'critical' && card.classList.contains('Critical')) {
+                    hasPriorityClass = true;
+                } else if (priority === 'high' && card.classList.contains('High')) {
+                    hasPriorityClass = true;
+                } else if (priority === 'medium' && card.classList.contains('Medium')) {
+                    hasPriorityClass = true;
+                } else if (priority === 'low' && card.classList.contains('Low')) {
+                    hasPriorityClass = true;
+                }
+                
+                let matchesSearch = text.includes(search);
+
+                card.style.display = (matchesSearch && hasPriorityClass) ? '' : 'none';
+            });
+        }
+    </script>
 </body>
 </html>
+
+

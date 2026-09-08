@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 session_start();
 include "../db/db_conn.php";
 
@@ -30,11 +30,34 @@ $result = mysqli_query($conn, "SELECT * FROM VEHICLE");
     <?php include 'sidebar.php'; ?>
 
     <div class="main-content">
+        <?php include 'breadcrumbs.php'; ?>
         <a href="vehicle_form.php" class="btn-add">+ New Vehicle</a>
         <h1>Vehicle Registry</h1>
 
-        <?php if(isset($_GET['msg'])) echo "<p style='color: green;'>".$_GET['msg']."</p>"; ?>
+        <?php if(isset($_GET['msg'])): ?>
+            <div style="padding: 15px; background: #e8f5e9; color: #2e7d32; border-radius: 8px; margin-bottom: 20px; font-weight: bold;">
+                <?php echo htmlspecialchars($_GET['msg']); ?>
+            </div>
+        <?php endif; ?>
+        <?php if(isset($_GET['error'])): ?>
+            <div style="padding: 15px; background: #ffebee; color: #c62828; border-radius: 8px; margin-bottom: 20px; font-weight: bold;">
+                <?php echo htmlspecialchars($_GET['error']); ?>
+            </div>
+        <?php endif; ?>
 
+                <div style="display: flex; gap: 15px; margin-bottom: 20px; clear: both;">
+            <input type="text" id="searchInput" placeholder="Search Plate Number or Model..." style="flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #ddd;">
+            <select id="filterBrand" style="padding: 12px; border-radius: 8px; border: 1px solid #ddd; width: 200px;">
+                <option value="all">All Brands</option>
+                <option value="tesla">Tesla</option>
+                <option value="byd">BYD</option>
+                <option value="proton">Proton</option>
+                <option value="gwm">GWM</option>
+                <option value="chery">Chery</option>
+                <option value="perodua">Perodua</option>
+                <option value="bmw">BMW</option>
+            </select>
+        </div>
         <div class="table-card">
             <table>
                 <thead>
@@ -42,8 +65,6 @@ $result = mysqli_query($conn, "SELECT * FROM VEHICLE");
                         <th>Plate No</th>
                         <th>Brand & Model</th>
                         <th>Battery</th>
-                        <th>Driver Name</th>
-                        <th>Driver Contact</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -53,8 +74,6 @@ $result = mysqli_query($conn, "SELECT * FROM VEHICLE");
                         <td><strong><?php echo $row['PLATE_NO']; ?></strong></td>
                         <td><?php echo $row['BRAND'] . " " . $row['MODEL']; ?></td>
                         <td><?php echo $row['BATTERY_CAPACITY']; ?> kWh</td>
-                        <td><?php echo $row['DRIVER_NAME']; ?></td>
-                        <td><?php echo $row['DRIVER_CONTACT']; ?></td>
                         <td>
                             <a href="vehicle_form.php?id=<?php echo $row['PLATE_NO']; ?>" style="color: #1976D2; text-decoration: none;">Edit</a> | 
                             <a href="../db/vehicle_crud_logic.php?action=delete&id=<?php echo $row['PLATE_NO']; ?>" 
@@ -67,5 +86,26 @@ $result = mysqli_query($conn, "SELECT * FROM VEHICLE");
             </table>
         </div>
     </div>
+    <script>
+        document.getElementById('searchInput').addEventListener('keyup', filterTable);
+        document.getElementById('filterBrand').addEventListener('change', filterTable);
+
+        function filterTable() {
+            let search = document.getElementById('searchInput').value.toLowerCase();
+            let brand = document.getElementById('filterBrand').value.toLowerCase();
+            let rows = document.querySelectorAll('tbody tr');
+
+            rows.forEach(row => {
+                let text = row.textContent.toLowerCase();
+                let brandCell = row.cells[1].textContent.toLowerCase(); // Brand & Model is index 1
+                
+                let matchesSearch = text.includes(search);
+                let matchesBrand = brand === 'all' || brandCell.includes(brand);
+
+                row.style.display = (matchesSearch && matchesBrand) ? '' : 'none';
+            });
+        }
+    </script>
 </body>
 </html>
+

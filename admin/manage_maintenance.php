@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 session_start();
 include "../db/db_conn.php";
 
@@ -56,17 +56,36 @@ $result = mysqli_query($conn, $sql);
     <?php include 'sidebar.php'; ?>
 
     <div class="main-content">
+        <?php include 'breadcrumbs.php'; ?>
         <div class="header">
             <h1>Maintenance Activity Log</h1>
             <span style="color: #666;"><?php echo date('l, d F Y'); ?></span>
         </div>
 
+                <div style="display: flex; gap: 15px; margin-bottom: 20px; clear: both;">
+            <input type="text" id="searchInput" placeholder="Search Issue Desc or Notes..." style="flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #ddd;">
+            <select id="filterStatus" style="padding: 12px; border-radius: 8px; border: 1px solid #ddd; width: 180px;">
+                <option value="all">All Status</option>
+                <option value="pending">Pending</option>
+                <option value="in progress">In Progress</option>
+                <option value="resolved">Resolved</option>
+            </select>
+            <select id="filterPriority" style="padding: 12px; border-radius: 8px; border: 1px solid #ddd; width: 180px;">
+                <option value="all">All Priorities</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+            </select>
+        </div>
         <div class="card">
             <table>
                 <thead>
                     <tr>
                         <th>Unit</th>
                         <th>Fault Reported</th>
+                        <th>Operator Note</th>
+                        <th>Priority</th>
                         <th>Status</th>
                         <th>Resolution Feedback</th>
                         <th>Resolved Date</th>
@@ -85,6 +104,22 @@ $result = mysqli_query($conn, $sql);
                             <strong><?php echo $row['ISSUE_DESC']; ?></strong><br>
                             <small style="color: #999;"><?php echo $row['FAULT_DATE']; ?></small>
                         </td>
+                        <td>
+                            <small style="color: #555;">
+                                <?php echo !empty($row['OPERATOR_NOTE']) ? htmlspecialchars($row['OPERATOR_NOTE']) : '-'; ?>
+                            </small>
+                        </td>
+                        <td>
+                            <?php 
+                                $priority = $row['PRIORITY'] ?? 'Unknown';
+                                $pColor = '#666';
+                                if($priority == 'Critical') $pColor = '#b71c1c';
+                                elseif($priority == 'High') $pColor = '#e53935';
+                                elseif($priority == 'Medium') $pColor = '#fb8c00';
+                                elseif($priority == 'Low') $pColor = '#43a047';
+                            ?>
+                            <strong style="color: <?php echo $pColor; ?>;"><?php echo htmlspecialchars($priority); ?></strong>
+                        </td>
                         <td onclick="event.stopPropagation();">
                             <?php if ($status == 'Resolved' || $status == 'Deleted') { ?>
                                 <span class="status-pill <?php echo str_replace(' ', '-', $status); ?>">
@@ -101,7 +136,7 @@ $result = mysqli_query($conn, $sql);
                         </td>
                         <td>
                             <small style="color: #666;">
-                                <?php echo $row['FEEDBACK'] ?? '<em>Waiting for technician...</em>'; ?>
+                                <?php echo $row['FEEDBACK'] ?? '<em>Waiting for operator...</em>'; ?>
                             </small>
                         </td>
                         <td>
@@ -114,7 +149,7 @@ $result = mysqli_query($conn, $sql);
         </div>
     </div>
 
-    <script>
+            <script>
     function updateStatus(issueId, newStatus, element) {
         if (!confirm('Change status to ' + newStatus + '?')) {
             element.value = element.getAttribute('data-original');
@@ -141,8 +176,9 @@ $result = mysqli_query($conn, $sql);
                 }
                 
                 if (data.resolution_date) {
-                    row.cells[4].innerText = data.resolution_date;
+                    row.cells[6].innerText = data.resolution_date; // Fix: Column 6 is Resolved Date
                 }
+                filterTable(); // Re-run filter after update
             } else {
                 alert('Error updating status: ' + data.message);
                 element.value = element.getAttribute('data-original');
@@ -154,6 +190,43 @@ $result = mysqli_query($conn, $sql);
             element.value = element.getAttribute('data-original');
         });
     }
+
+    document.getElementById('searchInput').addEventListener('keyup', filterTable);
+    document.getElementById('filterStatus').addEventListener('change', filterTable);
+    document.getElementById('filterPriority').addEventListener('change', filterTable);
+
+    function filterTable() {
+        let search = document.getElementById('searchInput').value.toLowerCase();
+        let status = document.getElementById('filterStatus').value.toLowerCase();
+        let priority = document.getElementById('filterPriority').value.toLowerCase();
+        let rows = document.querySelectorAll('tbody tr');
+
+        rows.forEach(row => {
+            if (row.cells.length < 5) return;
+
+            let text = row.textContent.toLowerCase();
+            let priorityCell = row.cells[3].textContent.toLowerCase();
+            
+            // Fix: correctly read the selected value if it's a dropdown
+            let statusCell = "";
+            let select = row.cells[4].querySelector('select');
+            if (select) {
+                statusCell = select.value.toLowerCase();
+            } else {
+                statusCell = row.cells[4].textContent.toLowerCase().trim();
+            }
+            
+            let matchesSearch = text.includes(search);
+            let matchesStatus = status === 'all' || statusCell.includes(status) || statusCell === status;
+            let matchesPriority = priority === 'all' || priorityCell.includes(priority);
+
+            row.style.display = (matchesSearch && matchesStatus && matchesPriority) ? '' : 'none';
+        });
+    }
     </script>
 </body>
 </html>
+
+
+
+

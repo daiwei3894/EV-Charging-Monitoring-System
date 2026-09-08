@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 session_start();
 include "../db/db_conn.php";
 
@@ -44,6 +44,7 @@ if (isset($_GET['station_id'])) {
     <?php include 'sidebar.php'; ?>
 
     <div class="main-content">
+        <?php include 'breadcrumbs.php'; ?>
         <h1>Add New Unit</h1>
         <p style="color: #666;">Installing a new charger at <strong><?php echo htmlspecialchars($station_name); ?></strong></p>
 
@@ -53,7 +54,7 @@ if (isset($_GET['station_id'])) {
 
                 <div class="form-group">
                     <label>Hardware Profile (Type | Power | Rate)</label>
-                    <select name="hardware_profile" required>
+                    <select name="hardware_profile" id="profileSelect" onchange="autoFillProfile()" required>
                         <option value="">-- Select Profile --</option>
                         <option value="Type 2|7.4|0.60">Type 2 AC (7.4 kW) - RM 0.60/kWh</option>
                         <option value="Type 2|11.0|0.75">Type 2 AC (11 kW) - RM 0.75/kWh</option>
@@ -62,7 +63,6 @@ if (isset($_GET['station_id'])) {
                         <option value="CCS2|90.0|1.40">CCS Type 2 DC (90 kW) - RM 1.40/kWh</option>
                         <option value="CCS2|180.0|1.50">CCS Type 2 DC (180 kW) - RM 1.50/kWh</option>
                         <option value="CCS2|350.0|2.20">CCS Type 2 DC (350 kW) - RM 2.20/kWh</option>
-                        <option value="CHAdeMO|50.0|1.20">CHAdeMO DC (50 kW) - RM 1.20/kWh</option>
                     </select>
                 </div>
 
@@ -70,8 +70,7 @@ if (isset($_GET['station_id'])) {
                     <label>Initial Status</label>
                     <select name="unit_status" required>
                         <option value="Available">Available</option>
-                        <option value="Occupied">Occupied</option>
-                        <option value="Offline">Offline / Maintenance</option>
+                        <option value="Maintenance">Maintenance</option>
                     </select>
                 </div>
 

@@ -84,6 +84,7 @@ $result = mysqli_query($conn, $sql);
     <?php include 'sidebar.php'; ?>
 
     <div class="main-content">
+        <?php include 'breadcrumbs.php'; ?>
         <div class="header-row">
             <div>
                 <h1>Station Management</h1>
@@ -98,12 +99,21 @@ $result = mysqli_query($conn, $sql);
             </div>
         <?php } ?>
 
+                <div style="display: flex; gap: 15px; margin-bottom: 20px; clear: both;">
+            <input type="text" id="searchInput" placeholder="Search Location or Coordinates..." style="flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #ddd;">
+            <select id="filterSelect" style="padding: 12px; border-radius: 8px; border: 1px solid #ddd; width: 250px;">
+                <option value="all">All Status</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+            </select>
+        </div>
         <div class="table-container">
             <table>
                 <thead>
                     <tr>
                         <th>ID</th>
                         <th>Location Name</th>
+                        <th>State</th>
                         <th>Status</th>
                         <th>Coordinates</th>
                         <th style="text-align: right;">Actions</th>
@@ -118,20 +128,21 @@ $result = mysqli_query($conn, $sql);
                             echo "<tr>";
                             echo "<td>#$id</td>";
                             echo "<td><strong>".$row['LOCATION']."</strong></td>";
+                            echo "<td>".$row['STATE']."</td>";
                             echo "<td><span class='status $statusClass'>".$row['ACTIVE_STATUS']."</span></td>";
                             echo "<td>".$row['LATITUDE'].", ".$row['LONGITUDE']."</td>";
                             
                             // DROPDOWN STARTS HERE
                             echo "<td style='text-align: right;'>
-                                    <div class='dropdown'>
-                                        <button class='dropbtn'>Options ▾</button>
+                                                                        <div class='dropdown'>
+                                        <button class='dropbtn'>Options &#x25BE;</button>
                                         <div class='dropdown-content'>
-                                            <a href='manage_units.php?station_id=$id' style='color: #2e7d32; font-weight:bold;'>⚡ Manage Units</a>
-                                            <a href='edit_station.php?id=$id'>✎ Edit Details</a>
+                                            <a href='manage_units.php?station_id=$id' style='color: #2e7d32; font-weight:bold;'>&#x26A1; Manage Units</a>
+                                            <a href='edit_station.php?id=$id'>&#x270E; Edit Details</a>
                                             <a href='../db/delete_station.php?id=$id' 
                                                style='color: var(--accent-red);' 
                                                onclick='return confirm(\"Are you sure you want to delete this station?\")'>
-                                               🗑 Delete Station
+                                               &#x1F5D1; Delete Station
                                             </a>
                                         </div>
                                     </div>
@@ -147,5 +158,28 @@ $result = mysqli_query($conn, $sql);
         </div>
     </div>
 
+    <script>
+        document.getElementById('searchInput').addEventListener('keyup', filterTable);
+        document.getElementById('filterSelect').addEventListener('change', filterTable);
+
+        function filterTable() {
+            let search = document.getElementById('searchInput').value.toLowerCase();
+            let filter = document.getElementById('filterSelect').value.toLowerCase();
+            let rows = document.querySelectorAll('tbody tr');
+
+            rows.forEach(row => {
+                let text = row.textContent.toLowerCase();
+                let statusCell = row.cells[3].textContent.toLowerCase();
+                
+                let matchesSearch = text.includes(search);
+                let matchesFilter = filter === 'all' || statusCell.includes(filter);
+
+                row.style.display = (matchesSearch && matchesFilter) ? '' : 'none';
+            });
+        }
+    </script>
 </body>
 </html>
+
+
+

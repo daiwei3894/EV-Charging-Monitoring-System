@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 session_start();
 include "../db/db_conn.php";
 
@@ -53,15 +53,27 @@ $result = mysqli_query($conn, $sql);
     <?php include 'sidebar.php'; ?>
 
     <div class="main-content">
+        <?php include 'breadcrumbs.php'; ?>
         <h1>Charging Session Manager</h1>
+
+        <?php if(isset($_GET['msg'])): ?>
+            <div style="padding: 15px; background: #e8f5e9; color: #2e7d32; border-radius: 8px; margin-bottom: 20px; font-weight: bold;">
+                <?php echo htmlspecialchars($_GET['msg']); ?>
+            </div>
+        <?php endif; ?>
+        <?php if(isset($_GET['error'])): ?>
+            <div style="padding: 15px; background: #ffebee; color: #c62828; border-radius: 8px; margin-bottom: 20px; font-weight: bold;">
+                <?php echo htmlspecialchars($_GET['error']); ?>
+            </div>
+        <?php endif; ?>
 
         <div class="card">
             <h3>Log Historical Session</h3>
-            <form action="../db/session_crud_logic.php?action=create" method="POST" class="grid-form">
+            <form action="../db/session_crud_logic.php?action=create" method="POST" class="grid-form" onsubmit="return validateForm()">
                 
                 <div class="form-group">
                     <label>Station</label>
-                    <select name="station_id" required>
+                    <select name="station_id" id="station_select" required onchange="fetchUnits()">
                         <option value="">-- Select --</option>
                         <?php while($st = mysqli_fetch_assoc($stations_res)) echo "<option value='".$st['STATION_ID']."'>".$st['LOCATION']."</option>"; ?>
                     </select>
@@ -69,23 +81,16 @@ $result = mysqli_query($conn, $sql);
 
                 <div class="form-group">
                     <label>Vehicle</label>
-                    <select name="plate_no" required>
-                        <option value="">-- Select --</option>
+                    <input type="text" name="plate_no" id="plate_input" list="vehicle_list" placeholder="Type to search plate..." required autocomplete="off">
+                    <datalist id="vehicle_list">
                         <?php while($v = mysqli_fetch_assoc($vehicles_res)) echo "<option value='".$v['PLATE_NO']."'>".$v['PLATE_NO']."</option>"; ?>
-                    </select>
+                    </datalist>
                 </div>
 
                 <div class="form-group">
                     <label>Charger Unit</label>
                     <select name="unit_id" id="unit_select" required onchange="calculateEnergy()">
-                        <option value="">-- Select --</option>
-                        <?php while($u = mysqli_fetch_assoc($units_res)) { ?>
-                            <option value="<?php echo $u['UNIT_ID']; ?>" 
-                                    data-rate="<?php echo $u['UNIT_RATE']; ?>" 
-                                    data-power="<?php echo $u['POWER_OUTPUT']; ?>">
-                                Unit #<?php echo $u['UNIT_ID']; ?> (<?php echo $u['CONNECTOR_TYPE']; ?>)
-                            </option>
-                        <?php } ?>
+                        <option value="">-- Select Station First --</option>
                     </select>
                 </div>
 
@@ -115,6 +120,14 @@ $result = mysqli_query($conn, $sql);
 
         <div class="card">
             <h3>Recent Data Activity</h3>
+        <div style="display: flex; gap: 15px; margin-bottom: 20px; clear: both;">
+            <input type="text" id="searchInput" placeholder="Search Location or Plate No..." style="flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #ddd;">
+            <select id="filterConnector" style="padding: 12px; border-radius: 8px; border: 1px solid #ddd; width: 180px;">
+                <option value="all">All Connectors</option>
+                <option value="dc">DC Fast</option>
+                <option value="ac">AC Charging</option>
+            </select>
+        </div>
             <table>
                 <thead>
                     <tr>
@@ -162,7 +175,82 @@ $result = mysqli_query($conn, $sql);
         </div>
     </div>
 
-    <script>
+        <script>
+        document.getElementById('searchInput').addEventListener('keyup', filterTable);
+        document.getElementById('filterConnector').addEventListener('change', filterTable);
+
+        function filterTable() {
+            let search = document.getElementById('searchInput').value.toLowerCase();
+            let connector = document.getElementById('filterConnector').value.toLowerCase();
+            let rows = document.querySelectorAll('tbody tr');
+
+            rows.forEach(row => {
+                if (row.cells.length < 3) return;
+
+                let text = row.textContent.toLowerCase();
+                let connectorCell = row.cells[2].textContent.toLowerCase();
+                
+                let matchesSearch = text.includes(search);
+                let matchesConnector = connector === 'all' || connectorCell.includes(connector);
+
+                row.style.display = (matchesSearch && matchesConnector) ? '' : 'none';
+            });
+        }
+    function validateForm() {
+        const startTime = new Date(document.getElementById('start_time').value);
+        const endTime = new Date(document.getElementById('end_time').value);
+        if (endTime <= startTime) {
+            alert('Error: End Date & Time must be after Start Date & Time.');
+            return false;
+        }
+
+        const durationMs = endTime - startTime;
+        if (durationMs > 12 * 60 * 60 * 1000) {
+            alert('Error: Session duration cannot exceed 12 hours.');
+            return false;
+        }
+        
+        const plateInput = document.getElementById('plate_input').value;
+        const datalist = document.getElementById('vehicle_list');
+        const options = Array.from(datalist.options).map(opt => opt.value);
+        
+        if (!options.includes(plateInput)) {
+            alert('Error: Please select a valid existing vehicle plate number.');
+            return false;
+        }
+        return true;
+    }
+
+    async function fetchUnits() {
+        const stationId = document.getElementById('station_select').value;
+        const unitSelect = document.getElementById('unit_select');
+        
+        unitSelect.innerHTML = '<option value="">-- Select --</option>';
+        document.getElementById('rate_input').value = '';
+        calculateEnergy();
+        
+        if (!stationId) {
+            unitSelect.innerHTML = '<option value="">-- Select Station First --</option>';
+            return;
+        }
+        
+        try {
+            const response = await fetch(`../db/get_units.php?station_id=${stationId}`);
+            const units = await response.json();
+            
+            units.forEach(u => {
+                const option = document.createElement('option');
+                option.value = u.id;
+                option.setAttribute('data-rate', u.rate);
+                option.setAttribute('data-power', u.power);
+                option.textContent = `Unit #${u.id} (${u.type})`;
+                unitSelect.appendChild(option);
+            });
+        } catch (error) {
+            console.error('Error fetching units:', error);
+        }
+    }
+
     function calculateEnergy() {
         const unitSelect = document.getElementById('unit_select');
         const startTime = document.getElementById('start_time').value;
@@ -194,3 +282,4 @@ $result = mysqli_query($conn, $sql);
     </script>
 </body>
 </html>
+

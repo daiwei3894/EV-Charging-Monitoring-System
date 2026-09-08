@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 session_start();
 include "../db/db_conn.php";
 
@@ -67,6 +67,7 @@ $status = $issue['maint_status'] ?? 'Pending';
     <?php include 'sidebar.php'; ?>
 
     <div class="main-content">
+        <?php include 'breadcrumbs.php'; ?>
         <div class="card">
             <div class="header">
                 <div>
@@ -122,3 +123,4 @@ $status = $issue['maint_status'] ?? 'Pending';
 
 </body>
 </html>
+

@@ -9,11 +9,16 @@ if ($action == 'create') {
     $brand   = mysqli_real_escape_string($conn, $_POST['brand']);
     $model   = mysqli_real_escape_string($conn, $_POST['model']);
     $battery = mysqli_real_escape_string($conn, $_POST['battery_capacity']);
-    $driver  = mysqli_real_escape_string($conn, $_POST['driver_name']);
-    $contact = mysqli_real_escape_string($conn, $_POST['driver_contact']);
 
-    $sql = "INSERT INTO VEHICLE (PLATE_NO, BRAND, MODEL, BATTERY_CAPACITY, DRIVER_NAME, DRIVER_CONTACT) 
-            VALUES ('$plate', '$brand', '$model', '$battery', '$driver', '$contact')";
+    // Check for duplicate plate
+    $check_res = mysqli_query($conn, "SELECT PLATE_NO FROM VEHICLE WHERE PLATE_NO = '$plate'");
+    if(mysqli_num_rows($check_res) > 0) {
+        header("Location: ../admin/manage_vehicles.php?error=Plate number already exists");
+        exit();
+    }
+
+    $sql = "INSERT INTO VEHICLE (PLATE_NO, BRAND, MODEL, BATTERY_CAPACITY) 
+            VALUES ('$plate', '$brand', '$model', '$battery')";
     
     if(mysqli_query($conn, $sql)) header("Location: ../admin/manage_vehicles.php?msg=Registered");
 }
@@ -24,11 +29,18 @@ elseif ($action == 'update') {
     $brand     = mysqli_real_escape_string($conn, $_POST['brand']);
     $model     = mysqli_real_escape_string($conn, $_POST['model']);
     $battery   = mysqli_real_escape_string($conn, $_POST['battery_capacity']);
-    $driver    = mysqli_real_escape_string($conn, $_POST['driver_name']);
-    $contact   = mysqli_real_escape_string($conn, $_POST['driver_contact']);
+
+    if ($plate !== $old_plate) {
+        // Check for duplicate plate if it changed
+        $check_res = mysqli_query($conn, "SELECT PLATE_NO FROM VEHICLE WHERE PLATE_NO = '$plate'");
+        if(mysqli_num_rows($check_res) > 0) {
+            header("Location: ../admin/manage_vehicles.php?error=Plate number already exists");
+            exit();
+        }
+    }
 
     $sql = "UPDATE VEHICLE SET PLATE_NO='$plate', BRAND='$brand', MODEL='$model', 
-            BATTERY_CAPACITY='$battery', DRIVER_NAME='$driver', DRIVER_CONTACT='$contact' WHERE PLATE_NO='$old_plate'";
+            BATTERY_CAPACITY='$battery' WHERE PLATE_NO='$old_plate'";
     
     if(mysqli_query($conn, $sql)) header("Location: ../admin/manage_vehicles.php?msg=Updated");
 }

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 session_start();
 include "../db/db_conn.php";
 
@@ -101,6 +101,7 @@ if (mysqli_multi_query($conn, "CALL sp_get_analytics_dashboard_stats()")) {
     <?php include 'sidebar.php'; ?>
 
     <div class="main-content">
+        <?php include 'breadcrumbs.php'; ?>
         <div class="header">
             <div>
                 <h1 style="margin: 0; color: #111;">Analytics & Insights</h1>
@@ -247,8 +248,19 @@ if (mysqli_multi_query($conn, "CALL sp_get_analytics_dashboard_stats()")) {
                 labels: <?php echo json_encode($power_labels); ?>,
                 datasets: [{
                     data: <?php echo json_encode($power_counts); ?>,
-                    backgroundColor: ['#E23E57', '#111111', '#555555', '#999999', '#cccccc', '#f0f0f0'],
-                    borderWidth: 1
+                    backgroundColor: [
+                        '#3B82F6', // Blue
+                        '#14B8A6', // Teal
+                        '#10B981', // Green
+                        '#F97316', // Orange
+                        '#8B5CF6', // Purple
+                        '#EAB308', // Yellow
+                        '#E23E57', // EVO Red
+                        '#64748B', // Slate
+                        '#EC4899'  // Pink
+                    ],
+                    borderWidth: 1,
+                    borderColor: '#FFFFFF'
                 }]
             },
             options: { 
@@ -260,3 +272,4 @@ if (mysqli_multi_query($conn, "CALL sp_get_analytics_dashboard_stats()")) {
     </script>
 </body>
 </html>
+

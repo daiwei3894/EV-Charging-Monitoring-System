@@ -1,10 +1,16 @@
-<?php
+﻿<?php
 session_start();
 include "../db/db_conn.php";
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     header("Location: ../auth/login.php");
     exit();
+}
+
+$tables = [];
+$res = mysqli_query($conn, "SHOW TABLES");
+while ($r = mysqli_fetch_row($res)) {
+    $tables[] = $r[0];
 }
 ?>
 
@@ -41,6 +47,7 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     <?php include 'sidebar.php'; ?>
 
     <div class="main-content">
+        <?php include 'breadcrumbs.php'; ?>
         <div class="header">
             <h1>System Backup & Restore</h1>
             <p style="color: #666; margin:0;">Safeguard the database or recover from a previous backup.</p>
@@ -55,20 +62,57 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
 
         <div class="card">
             <h2 style="margin-top: 0;">Export Database</h2>
-            <p style="color: #555; font-size: 0.9rem; margin-bottom: 20px;">Download a complete SQL dump of the current system data (all stations, chargers, sessions, users, etc).</p>
-            <a href="../db/backup_db.php" class="btn btn-backup">Download Backup (.sql)</a>
+            <p style="color: #555; font-size: 0.9rem; margin-bottom: 20px;">Select tables and download a SQL dump.</p>
+            <form action="../db/backup_db.php" method="POST">
+                <div style="margin-bottom: 15px;">
+                    <label style="font-weight: bold; cursor: pointer;"><input type="checkbox" id="selectAllBackup" checked> Select All Tables</label>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
+                    <?php foreach ($tables as $t): ?>
+                        <label><input type="checkbox" name="backup_tables[]" class="backup-cb" value="<?php echo htmlspecialchars($t); ?>" checked> <?php echo htmlspecialchars($t); ?></label>
+                    <?php endforeach; ?>
+                </div>
+                <button type="submit" class="btn btn-backup">Download Backup (.sql)</button>
+            </form>
         </div>
 
         <div class="card">
             <h2 style="margin-top: 0; color: var(--accent-red);">Restore Database</h2>
-            <p style="color: #555; font-size: 0.9rem; margin-bottom: 20px;">Upload a previously downloaded <b>.sql</b> file. <br><strong style="color: var(--accent-red);">Warning:</strong> This will completely overwrite the existing database!</p>
+            <p style="color: #555; font-size: 0.9rem; margin-bottom: 20px;">Upload a previously downloaded <b>.sql</b> file. <br><strong style="color: var(--accent-red);">Warning:</strong> This will execute the uploaded SQL file and overwrite corresponding data!</p>
             
             <form action="../db/restore_db.php" method="POST" enctype="multipart/form-data">
                 <input type="file" name="backup_file" accept=".sql" required>
-                <button type="submit" class="btn btn-restore" onclick="return confirm('WARNING: Are you absolutely sure you want to overwrite the entire database? This action cannot be undone.')">Upload & Restore</button>
+                <button type="submit" class="btn btn-restore" onclick="return confirm('WARNING: Are you absolutely sure you want to restore from this file? This action cannot be undone.')">Upload & Restore</button>
+            </form>
+        </div>
+        <div class="card">
+            <h2 style="margin-top: 0; color: #d32f2f;">Drop Tables</h2>
+            <p style="color: #555; font-size: 0.9rem; margin-bottom: 20px;">Select tables to completely drop (delete) from the database. <br><strong style="color: #d32f2f;">Critical Warning:</strong> This will permanently delete the selected tables and ALL their data!</p>
+            
+            <form action="../db/drop_db.php" method="POST">
+                <div style="margin-bottom: 15px;">
+                    <label style="font-weight: bold; cursor: pointer;"><input type="checkbox" id="selectAllDrop"> Select All Tables</label>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
+                    <?php foreach ($tables as $t): ?>
+                        <label><input type="checkbox" name="drop_tables[]" class="drop-cb" value="<?php echo htmlspecialchars($t); ?>"> <?php echo htmlspecialchars($t); ?></label>
+                    <?php endforeach; ?>
+                </div>
+                <button type="submit" class="btn" style="background: #d32f2f; color: white;" onclick="return confirm('CRITICAL WARNING: Are you absolutely sure you want to PERMANENTLY DROP the selected tables? This action cannot be undone.')">Drop Selected Tables</button>
             </form>
         </div>
     </div>
 
+    <script>
+        document.getElementById('selectAllBackup').addEventListener('change', function() {
+            let cbs = document.querySelectorAll('.backup-cb');
+            cbs.forEach(cb => cb.checked = this.checked);
+        });
+        document.getElementById('selectAllDrop').addEventListener('change', function() {
+            let cbs = document.querySelectorAll('.drop-cb');
+            cbs.forEach(cb => cb.checked = this.checked);
+        });
+    </script>
 </body>
 </html>
+

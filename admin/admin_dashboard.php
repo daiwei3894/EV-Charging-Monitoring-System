@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 session_start();
 include "../db/db_conn.php";
 
@@ -91,6 +91,7 @@ if (mysqli_multi_query($conn, "CALL sp_get_admin_dashboard_stats()")) {
     <?php include 'sidebar.php'; ?>
 
     <div class="main-content">
+        <?php include 'breadcrumbs.php'; ?>
         <div class="header">
             <h1>System Overview</h1>
             <span style="color: #666;"><?php echo date('l, d F Y'); ?></span>

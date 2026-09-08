@@ -18,8 +18,8 @@ if (isset($_POST['new_password']) && isset($_POST['confirm_password'])) {
     }
 
     // 2. Update the USER table
-    // Note for BITU 3973: Using plain text for now, but password_hash() is for production.
-    $update_query = "UPDATE USER SET PASSWORD = '$new_pass' WHERE USER_ID = '$user_id'";
+    $hashed_pass = password_hash($new_pass, PASSWORD_DEFAULT);
+    $update_query = "UPDATE USER SET PASSWORD = '$hashed_pass' WHERE USER_ID = '$user_id'";
     
     if (mysqli_query($conn, $update_query)) {
         

@@ -76,11 +76,15 @@ $stations = mysqli_query($conn, "SELECT STATION_ID, LOCATION FROM STATION");
     <?php include 'sidebar.php'; ?>
 
     <div class="main-content">
+        <?php include 'breadcrumbs.php'; ?>
         <div class="header">
             <h1>Report New Issue</h1>
             <span style="color: #666;"><?php echo date('l, d F Y'); ?></span>
         </div>
 
+        <?php if(isset($_GET['error'])): ?>
+            <div class="msg-alert" style="background: #ffebee; color: #c62828;"><?php echo htmlspecialchars($_GET['error']); ?></div>
+        <?php endif; ?>
         <?php if(isset($_GET['msg'])): ?>
             <div class="msg-alert"><?php echo htmlspecialchars($_GET['msg']); ?></div>
         <?php endif; ?>
@@ -176,3 +180,4 @@ $stations = mysqli_query($conn, "SELECT STATION_ID, LOCATION FROM STATION");
     </script>
 </body>
 </html>
+
